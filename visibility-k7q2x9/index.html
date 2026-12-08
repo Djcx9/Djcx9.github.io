@@ -1,0 +1,890 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:,">
+<title>Bare-Minimum Visibility — Ashton’s Client Tracker &amp; SOP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eceee9; --surface:#ffffff; --surface2:#f3f5f1; --ink:#17211b; --muted:#55645a;
+  --line:#d3dad2; --green:#14532d; --green2:#1b6b3a; --green-soft:#e2efe4;
+  --amber:#b45309; --amber-soft:#fdf0dc; --red:#b3261e; --red-soft:#fbe7e5;
+  --blue:#1d4e89; --blue-soft:#e3edf7; --header:#123524; --header-ink:#f2f7f2;
+  --shadow:0 1px 2px rgba(20,40,28,.08),0 8px 24px rgba(20,40,28,.07);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0f1411; --surface:#1a211c; --surface2:#222b24; --ink:#edf3ed; --muted:#a7b5aa;
+    --line:#334037; --green:#7fc98f; --green2:#95d8a6; --green-soft:#1e3527;
+    --amber:#f0b35e; --amber-soft:#3a2c16; --red:#f09a94; --red-soft:#3d201e;
+    --blue:#93bde6; --blue-soft:#1d2f42; --header:#0c2417; --header-ink:#f2f7f2;
+    --shadow:0 1px 2px rgba(0,0,0,.35),0 8px 24px rgba(0,0,0,.3);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 "Barlow",system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select,input:not([type=checkbox]){min-height:44px}
+a{color:var(--green2)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px 64px}
+
+/* ---------- header ---------- */
+header{background:var(--header);color:var(--header-ink);margin-bottom:0;
+  background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 1px,transparent 1px 56px),repeating-linear-gradient(0deg,rgba(255,255,255,.045) 0 1px,transparent 1px 56px)}
+.header-in{max-width:1080px;margin:0 auto;padding:28px 16px 22px}
+.eyebrow{font:600 12px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#f0b35e;margin:0 0 8px}
+h1{font:700 clamp(38px,7vw,60px)/0.95 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.01em;text-transform:uppercase;margin:0}
+.lede{margin:10px 0 0;max-width:640px;color:#cfded2;font-size:17px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:22px}
+@media(min-width:720px){.stats{grid-template-columns:repeat(5,1fr)}}
+.stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font:700 30px/1 "Barlow Condensed",sans-serif}
+.stat span{font-size:13px;color:#b9cdbd}
+
+/* ---------- tabs ---------- */
+.tabs{position:sticky;top:0;z-index:20;background:var(--bg);padding:14px 0 10px}
+.tabs-in{display:flex;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:var(--shadow);overflow-x:auto}
+.tab{flex:1 0 auto;border:0;background:transparent;border-radius:9px;padding:10px 14px;font-weight:600;cursor:pointer;color:var(--muted);min-height:44px;white-space:nowrap}
+@media(max-width:640px){
+  .tabs-in{display:grid;grid-template-columns:1fr 1fr;overflow:visible}
+  .tab{padding:10px 6px;font-size:15px}
+}
+.tab[aria-selected=true]{background:var(--green);color:#fff}
+@media (prefers-color-scheme:dark){.tab[aria-selected=true]{background:#1b6b3a;color:#fff}}
+.view{display:none}
+.view.active{display:block}
+
+/* ---------- controls ---------- */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 12px}
+.toolbar .grow{flex:1 1 200px}
+input[type=search],input[type=text],input[type=tel],input[type=email],input[type=date],input[type=number],input[type=url],select,textarea{
+  width:100%;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:84px;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);background:var(--surface);
+  border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer;min-height:44px;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--green2);border-color:var(--green2);color:#fff}
+.btn.primary:hover{background:var(--green)}
+@media (prefers-color-scheme:dark){.btn.primary{background:#1b6b3a;border-color:#1b6b3a}}
+.btn.danger{color:var(--red)}
+.btn.small{min-height:38px;padding:7px 12px;font-size:14px;border-radius:8px}
+.save-note{display:flex;gap:10px;align-items:flex-start;background:var(--amber-soft);border:1px solid var(--amber);
+  border-radius:12px;padding:12px 14px;margin:0 0 16px;font-size:15px}
+.save-note strong{color:var(--amber)}
+.session-line{font:500 13px "IBM Plex Mono",monospace;color:var(--muted);margin:0 0 12px}
+
+/* ---------- client cards ---------- */
+.cards{display:grid;gap:12px}
+@media(min-width:760px){.cards{grid-template-columns:1fr 1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+.card h3{margin:0;font:700 24px/1.1 "Barlow Condensed",sans-serif;letter-spacing:.01em}
+.card .sub{color:var(--muted);font-size:14px;margin:2px 0 10px}
+.pill{display:inline-block;font:600 12px "IBM Plex Mono",monospace;letter-spacing:.04em;text-transform:uppercase;
+  border-radius:999px;padding:4px 10px;background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+.pill.prospect{background:var(--blue-soft);color:var(--blue);border-color:transparent}
+.pill.contacted,.pill.followup{background:var(--amber-soft);color:var(--amber);border-color:transparent}
+.pill.building{background:var(--green-soft);color:var(--green2);border-color:transparent}
+.pill.done{background:var(--green2);color:#fff;border-color:transparent}
+.pill.no{background:var(--red-soft);color:var(--red);border-color:transparent}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:14px;margin:10px 0}
+.kv dt{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.kv dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.overdue{color:var(--red);font-weight:700}
+.gaps-line{font-size:14px;color:var(--muted);margin:8px 0}
+.gaps-line b{color:var(--ink)}
+.progress{height:8px;background:var(--surface2);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin:6px 0 4px}
+.progress i{display:block;height:100%;background:var(--green2)}
+.progress-label{font-size:13px;color:var(--muted);margin:0 0 10px}
+.card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.empty{background:var(--surface);border:1.5px dashed var(--line);border-radius:14px;padding:36px 20px;text-align:center}
+.empty h3{font:700 26px "Barlow Condensed",sans-serif;margin:0 0 6px;text-transform:uppercase}
+.empty p{color:var(--muted);max-width:460px;margin:0 auto 16px}
+
+/* ---------- form ---------- */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+.panel h2,.section h2{font:700 30px/1.05 "Barlow Condensed",sans-serif;text-transform:uppercase;margin:0 0 4px}
+.panel .hint{color:var(--muted);margin:0 0 14px;font-size:15px}
+.grid{display:grid;gap:12px}
+@media(min-width:720px){.grid{grid-template-columns:1fr 1fr}.grid .full{grid-column:1/-1}}
+label.field{display:block;font-weight:600;font-size:14px}
+label.field span{display:block;margin-bottom:5px}
+label.field .opt{color:var(--muted);font-weight:400}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+legend{font-weight:700;font-size:14px;padding:0 6px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;border-radius:8px;cursor:pointer;min-height:40px}
+.check:hover{background:var(--surface2)}
+.check input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--green2)}
+.score-line{font:600 14px "IBM Plex Mono",monospace;margin:8px 0 0}
+.form-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.error{color:var(--red);font-weight:600;margin:10px 0 0;display:none}
+[hidden]{display:none!important}
+
+/* ---------- SOP / content ---------- */
+.section{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow);margin-bottom:14px}
+.section h3{font:700 22px "Barlow Condensed",sans-serif;text-transform:uppercase;margin:20px 0 6px}
+.section h3:first-child{margin-top:0}
+.section p{margin:8px 0}
+.muted{color:var(--muted)}
+ul.tick,ul.plain{list-style:none;margin:10px 0;padding:0}
+ul.tick li{position:relative;padding:7px 0 7px 34px;border-bottom:1px solid var(--line)}
+ul.tick li:last-child{border-bottom:0}
+ul.tick li::before{content:"";position:absolute;left:2px;top:11px;width:16px;height:16px;border:2px solid var(--green2);border-radius:4px}
+ul.plain li{padding:6px 0 6px 20px;position:relative}
+ul.plain li::before{content:"—";position:absolute;left:0;color:var(--amber);font-weight:700}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+td.num,th.num{text-align:right;font-family:"IBM Plex Mono",monospace}
+.script{background:var(--green-soft);border-radius:12px;padding:16px 18px;font-size:17px;margin:12px 0}
+.script p{margin:0}
+.phase-num{font:600 12px "IBM Plex Mono",monospace;color:var(--amber);letter-spacing:.12em;text-transform:uppercase;margin:0}
+details.obj{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;box-shadow:var(--shadow)}
+details.obj summary{cursor:pointer;font-weight:700;padding:16px 18px;min-height:44px;list-style:none}
+details.obj summary::-webkit-details-marker{display:none}
+details.obj summary::after{content:"+";float:right;font:700 22px "Barlow Condensed",sans-serif;color:var(--green2)}
+details.obj[open] summary::after{content:"–"}
+details.obj .reply{padding:0 18px 16px;color:var(--muted)}
+details.obj .reply strong{color:var(--ink)}
+pre.handover{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface2);border:1px solid var(--line);
+  border-radius:12px;padding:16px;font:500 14px/1.6 "IBM Plex Mono",monospace}
+footer{color:var(--muted);font-size:14px;text-align:center;padding:8px 16px 0}
+@media print{
+  .tabs,.toolbar,.save-note,.card-actions,.form-actions,footer{display:none!important}
+  body{background:#fff}.section,.card,.panel{box-shadow:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-in">
+    <p class="eyebrow">Ashton’s business line · Local visibility, fixed flat</p>
+    <h1>Bare-Minimum<br>Visibility</h1>
+    <p class="lede">Find local businesses people can’t easily find online, fix the basics, hand it over cleanly, and move on. One flat fee. No monthly software. No promises you can’t control.</p>
+    <div class="stats" aria-label="Client totals">
+      <div class="stat"><b id="st-total">0</b><span>Businesses tracked</span></div>
+      <div class="stat"><b id="st-prospects">0</b><span>Prospects in play</span></div>
+      <div class="stat"><b id="st-building">0</b><span>Jobs building</span></div>
+      <div class="stat"><b id="st-done">0</b><span>Handed over</span></div>
+      <div class="stat"><b id="st-collected">$0</b><span>Collected so far</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="tabs" aria-label="Sections">
+    <div class="tabs-in" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-view="clients">Clients</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="sop">The SOP</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="objections">Objections</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="rules">Rules &amp; Handover</button>
+    </div>
+  </nav>
+
+  <!-- ================= CLIENTS ================= -->
+  <section class="view active" id="view-clients">
+    <div class="save-note">
+      <div><strong>How saving works:</strong> clients save automatically in this browser on this device every time you add, edit, or delete one, and they come back on their own when the page reloads — no download needed. They live only in this browser, so tap <strong>Download backup</strong> now and then to keep a private copy Ashton can move to another device or restore with <strong>Load backup</strong> if browser data is ever cleared. Never commit the backup file to a public repo.</div>
+    </div>
+
+    <div class="toolbar">
+      <div class="grow"><input type="search" id="search" placeholder="Search business, owner, trade, town…" aria-label="Search clients"></div>
+      <select id="status-filter" aria-label="Filter by status" style="width:auto;flex:0 1 190px">
+        <option value="">All statuses</option>
+        <option value="prospect">Prospect</option>
+        <option value="contacted">Contacted</option>
+        <option value="followup">Follow-up due</option>
+        <option value="building">Won — building</option>
+        <option value="done">Handed over</option>
+        <option value="no">Said no</option>
+      </select>
+      <button class="btn primary" id="add-btn" type="button">+ Add client</button>
+    </div>
+    <div class="toolbar">
+      <button class="btn" id="download-btn" type="button">⬇ Download backup</button>
+      <button class="btn" id="load-btn" type="button">⬆ Load backup</button>
+      <input type="file" id="load-file" accept=".json,application/json" hidden>
+      <button class="btn" id="csv-btn" type="button">Export CSV</button>
+    </div>
+    <p class="session-line" id="session-line">No clients yet — anything you add saves automatically in this browser.</p>
+
+    <!-- add / edit form -->
+    <form class="panel" id="client-form" hidden novalidate>
+      <h2 id="form-title">Add a client</h2>
+      <p class="hint">One record per business. Log it here before reaching out — that’s Phase 2 of the SOP. Saving stores it automatically in this browser.</p>
+      <div class="grid">
+        <label class="field"><span>Business name *</span><input type="text" id="f-business" required autocomplete="off" placeholder="e.g. Smith Plumbing"></label>
+        <label class="field"><span>Owner name</span><input type="text" id="f-owner" autocomplete="off"></label>
+        <label class="field"><span>Trade / type</span><input type="text" id="f-trade" autocomplete="off" placeholder="Plumber, roofer, salon…"></label>
+        <label class="field"><span>Town</span><input type="text" id="f-town" autocomplete="off" placeholder="Moncton, Dieppe…"></label>
+        <label class="field"><span>Phone</span><input type="tel" id="f-phone" autocomplete="off"></label>
+        <label class="field"><span>Email <span class="opt">(optional)</span></span><input type="email" id="f-email" autocomplete="off"></label>
+        <label class="field full"><span>Address</span><input type="text" id="f-address" autocomplete="off"></label>
+        <label class="field"><span>Website / Facebook page</span><input type="text" id="f-web" autocomplete="off" placeholder="What they have now, if anything"></label>
+        <label class="field"><span>Status</span>
+          <select id="f-status">
+            <option value="prospect">Prospect — not contacted yet</option>
+            <option value="contacted">Contacted</option>
+            <option value="followup">Follow-up due</option>
+            <option value="building">Won — building</option>
+            <option value="done">Handed over — done</option>
+            <option value="no">Said no</option>
+          </select>
+        </label>
+        <label class="field"><span>Date contacted</span><input type="date" id="f-contacted"></label>
+        <label class="field"><span>Follow up on</span><input type="date" id="f-followup"></label>
+        <label class="field"><span>Price agreed ($)</span><input type="number" id="f-price" min="0" step="1" inputmode="numeric" placeholder="99–149 intro, then 250–400"></label>
+        <label class="field"><span>Paid so far ($)</span><input type="number" id="f-paid" min="0" step="1" inputmode="numeric" placeholder="Half to start, half when live"></label>
+
+        <fieldset class="full">
+          <legend>Gaps found — 1 point each, 3+ = prospect</legend>
+          <div id="gap-checks"></div>
+          <p class="score-line" id="gap-score">Gap score: 0 / 6</p>
+        </fieldset>
+
+        <fieldset class="full">
+          <legend>Job checklist</legend>
+          <div id="job-checks"></div>
+        </fieldset>
+
+        <label class="field full"><span>Notes</span>
+          <textarea id="f-notes" placeholder="What’s wrong in the screenshot, competitor comparison, what the owner said, testimonial wording + permission to use their name…"></textarea>
+        </label>
+      </div>
+      <p class="error" id="form-error">Business name is required.</p>
+      <div class="form-actions">
+        <button class="btn primary" type="submit" id="save-btn">Save client</button>
+        <button class="btn" type="button" id="cancel-btn">Cancel</button>
+      </div>
+    </form>
+
+    <!-- handover sheet output -->
+    <div class="panel" id="handover-panel" hidden>
+      <h2 id="handover-title">Handover sheet</h2>
+      <p class="hint">Give the owner this sheet, walk through it once together, and make sure they can log in before you leave. Fill in the owner’s login and site address by hand — never store their password here.</p>
+      <pre class="handover" id="handover-text"></pre>
+      <div class="form-actions">
+        <button class="btn primary" type="button" id="handover-download">Download handover (.txt)</button>
+        <button class="btn" type="button" id="handover-copy">Copy text</button>
+        <button class="btn" type="button" id="handover-close">Close</button>
+      </div>
+      <p class="session-line" id="handover-msg" aria-live="polite"></p>
+    </div>
+
+    <div id="client-list"></div>
+  </section>
+
+  <!-- ================= SOP ================= -->
+  <section class="view" id="view-sop">
+    <div class="section">
+      <h2>The package: what “done” means</h2>
+      <p>A business is done when all five of these are true. Nothing else is in the package.</p>
+      <ul class="tick">
+        <li>Google Business Profile claimed and complete (hours, phone, services, photos).</li>
+        <li>One simple page with services, phone number, hours, and a map.</li>
+        <li>The same business name, address, and phone number everywhere it appears.</li>
+        <li>A review-ask card with a QR code the owner can hand or show to customers.</li>
+        <li>Real photos of the business, not stock photos pretending to be the business.</li>
+      </ul>
+      <p class="muted"><strong>Not included:</strong> monthly fees, ads, social-media posting, a big website, or any guarantee of ranking, customers, or income.</p>
+      <p class="muted">Work top to bottom. If a step needs Dad, it says so. Aim for about one business per weekend, and don’t start a job you can’t finish.</p>
+    </div>
+
+    <div class="section">
+      <p class="phase-num">Phase 0</p><h2>Set up once, with free tools</h2>
+      <ul class="tick">
+        <li>Google account ready (Dad’s name on any account that needs an adult).</li>
+        <li>Phone camera ready for business photos.</li>
+        <li>Google Sites ready for the one-page site.</li>
+        <li>Client tracker ready — that’s the Clients tab on this page.</li>
+        <li>Money route agreed with Dad — payments go through Dad.</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <p class="phase-num">Phase 1</p><h2>Find a prospect</h2>
+      <p>Search Google Maps for a trade plus a town — for example, “plumber Moncton” or “roofer Dieppe.” Score one point for each gap you can see:</p>
+      <table>
+        <tr><th>Gap</th><th class="num">Point</th></tr>
+        <tr><td>No website</td><td class="num">1</td></tr>
+        <tr><td>Google profile unclaimed</td><td class="num">1</td></tr>
+        <tr><td>Under 10 reviews</td><td class="num">1</td></tr>
+        <tr><td>Wrong or missing hours</td><td class="num">1</td></tr>
+        <tr><td>No photos</td><td class="num">1</td></tr>
+        <tr><td>Facebook page only</td><td class="num">1</td></tr>
+      </table>
+      <p><strong>Three points or more = prospect.</strong> Best targets are trades and services where one job pays real money: plumber, roofer, electrician, mechanic, salon, contractor. Skip chains and franchises — the decision is made somewhere else.</p>
+    </div>
+
+    <div class="section">
+      <p class="phase-num">Phase 2</p><h2>Research — 10 minutes per business</h2>
+      <ul class="tick">
+        <li>Owner’s name found.</li>
+        <li>Phone number and address confirmed.</li>
+        <li>Screenshot taken of exactly what’s wrong or missing.</li>
+        <li>Screenshot taken of the best competitor’s listing, for comparison.</li>
+        <li>Business logged in the tracker before reaching out.</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <p class="phase-num">Phase 3</p><h2>Reach out</h2>
+      <p>In person is best for local businesses, with Dad along the first few times. Otherwise use the phone or a Facebook message.</p>
+      <div class="script"><p>“Hi, I’m Ashton. I noticed [one specific gap — for example, your business doesn’t show a website or hours on Google]. Here’s how a similar business nearby shows up [show the comparison screenshot]. I can fix the basics for a flat fee — your Google profile, a simple one-page site, and a review card. Could I show you in 15 minutes what I’d change?”</p></div>
+      <ul class="tick">
+        <li>Named one specific gap, not a general sales pitch.</li>
+        <li>Showed the comparison screenshot.</li>
+        <li>Offered the package and the price.</li>
+        <li>Asked for a 15-minute look.</li>
+        <li>Promised no ranking, no number of customers, and no income.</li>
+      </ul>
+      <p>If they say no: thank them and move on. No arguing, no second pitch. Pushback that isn’t a hard no? Check the <strong>Objections</strong> tab.</p>
+    </div>
+
+    <div class="section">
+      <p class="phase-num">Phase 4</p><h2>Price it flat</h2>
+      <p>Starting suggestions for Ashton and Dad to decide together, not fixed prices:</p>
+      <table>
+        <tr><th>Stage</th><th>Suggested flat fee</th><th>Terms</th></tr>
+        <tr><td>First two businesses</td><td>$99–$149</td><td>Low intro price to earn testimonials</td></tr>
+        <tr><td>After that</td><td>$250–$400</td><td>Flat fee per business</td></tr>
+        <tr><td>Payment split</td><td>Half / half</td><td>Half to start, half when it’s live</td></tr>
+        <tr><td>Monthly fee</td><td>$0</td><td>Never, unless Dad says otherwise</td></tr>
+      </table>
+      <ul class="tick">
+        <li>Price agreed with Dad before quoting it.</li>
+        <li>Anything in writing co-signed by Dad.</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <p class="phase-num">Phase 5</p><h2>Build it — about 3 hours</h2>
+      <ul class="tick">
+        <li>Google Business Profile claimed — only the owner can verify it, so guide them through it; don’t do it as them.</li>
+        <li>Profile filled in completely: hours, phone, services, and real photos.</li>
+        <li>One-page site built: services, phone, hours, and map.</li>
+        <li>Name, address, and phone matched exactly everywhere.</li>
+        <li>Review QR card made and tested with your own phone.</li>
+        <li>Everything tested: call the number, tap the map, try the contact form.</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <p class="phase-num">Phase 6</p><h2>Hand it over</h2>
+      <ul class="tick">
+        <li>15-minute walkthrough done with the owner.</li>
+        <li>One-page handover sheet given (generate it from the client’s card on the Clients tab).</li>
+        <li>Short testimonial asked for, plus permission to use the business name.</li>
+        <li>Business owns every account and password — you hold no login to keep a client.</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <p class="phase-num">Phase 7</p><h2>Track it and move on</h2>
+      <ul class="tick">
+        <li>Outcome logged in the tracker (it saves automatically; download a backup now and then for safekeeping).</li>
+        <li>No reply after a week: one follow-up sent, then move on.</li>
+        <li>Finished job added to your done list — that’s your portfolio for the next pitch.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= OBJECTIONS ================= -->
+  <section class="view" id="view-objections">
+    <div class="section">
+      <h2>Common objections — and short replies</h2>
+      <p><strong>Tone rule:</strong> acknowledge briefly, answer in one or two sentences, then return to the specific gap you found. Never argue. A no is a no — thank them and move on.</p>
+    </div>
+    <div id="objection-list"></div>
+  </section>
+
+  <!-- ================= RULES ================= -->
+  <section class="view" id="view-rules">
+    <div class="section">
+      <h2>Rules that don’t bend</h2>
+      <ul class="plain">
+        <li><strong>Never promise</strong> a Google ranking, a number of customers, or any income.</li>
+        <li><strong>Never charge monthly</strong> without Dad’s say-so.</li>
+        <li><strong>Dad co-signs</strong> anything in writing, and money goes through Dad.</li>
+        <li><strong>The owner owns</strong> every account and password when you hand over.</li>
+        <li><strong>A no is a no.</strong> Thank them and move on.</li>
+        <li><strong>Finish what you start.</strong> Don’t take a job you can’t finish, and keep the pace near one business per weekend.</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <h2>One-page handover sheet</h2>
+      <p>Fill in per business — or tap <strong>Handover sheet</strong> on a client’s card and it fills itself in from their record.</p>
+      <table>
+        <tr><th>Item</th><th>Details</th></tr>
+        <tr><td>Business name</td><td class="muted">—</td></tr>
+        <tr><td>Owner name</td><td class="muted">—</td></tr>
+        <tr><td>Google profile login (owner’s)</td><td class="muted">Owner writes it in — never store their password</td></tr>
+        <tr><td>One-page site address</td><td class="muted">—</td></tr>
+        <tr><td>How to change hours</td><td>Google Business Profile → Edit profile → Hours</td></tr>
+        <tr><td>How to reply to reviews</td><td>Google Business Profile → Reviews → Reply</td></tr>
+        <tr><td>How to ask for reviews</td><td>Show or hand out the QR card after each job</td></tr>
+        <tr><td>What was set up</td><td>Profile · One-page site · Matching name/address/phone · Review QR card · Photos</td></tr>
+        <tr><td>Date handed over</td><td class="muted">—</td></tr>
+      </table>
+      <p class="muted">Give the owner this sheet, walk through it once together, and make sure they can log in before you leave.</p>
+    </div>
+
+    <div class="section">
+      <h2>Job checklist — one per business</h2>
+      <p class="muted">This same checklist lives on every client record, so progress saves automatically in the browser with the client.</p>
+      <ul class="tick" id="rules-checklist"></ul>
+    </div>
+  </section>
+
+  <footer>Bare-Minimum Visibility · Ashton’s SOP &amp; client tracker · One business per weekend</footer>
+</div>
+
+<script>
+"use strict";
+var GAPS = [
+  ["no-website","No website"],
+  ["unclaimed","Google profile unclaimed"],
+  ["few-reviews","Under 10 reviews"],
+  ["hours","Wrong or missing hours"],
+  ["no-photos","No photos"],
+  ["facebook-only","Facebook page only"]
+];
+var JOB = [
+  "Scored 3+ gaps and logged in tracker",
+  "Owner, phone, and address confirmed; screenshots taken",
+  "Outreach done; package and price offered; no promises made",
+  "Half paid to start (through Dad); writing co-signed by Dad",
+  "Profile claimed by owner and completed",
+  "One-page site live; name/address/phone match everywhere",
+  "Review QR card made and tested; number, map, and form tested",
+  "Walkthrough and handover sheet done; owner has all logins",
+  "Second half paid; testimonial and name permission asked for",
+  "Outcome logged; job added to done list"
+];
+var STATUS = {
+  prospect:"Prospect", contacted:"Contacted", followup:"Follow-up due",
+  building:"Won — building", done:"Handed over", no:"Said no"
+};
+var OBJECTIONS = [
+  ["“I get all my business from word of mouth.”","“That’s the best kind. Referrals still Google you first to check your number and hours — this just makes sure what they find looks right. Right now [specific gap].”"],
+  ["“I already have a website.”","“Good — then it’s mostly a check: can people find it, is the info correct, and does it work on a phone? If it passes, you may not need me. Want me to show you what I found?”"],
+  ["“I don’t need Google, customers know where I am.”","“Your regulars do. New people in town and younger customers search first, and an unclaimed profile lets others shape what shows about your business. Claiming it puts you in control.”"],
+  ["“I can’t afford it.”","“It’s a one-time flat fee with no monthly bill after. One missed job can cost more than the whole package — and it’s half to start, half when it’s live.”"],
+  ["“I was burned by a marketing company before.”","“That’s exactly why this is different: one-time, no contract, no monthly fee, and you keep all the logins. Half now, half when it’s live, so you see it working before you pay the rest.”"],
+  ["“Let me think about it.”","“Of course. Can I show you the 15-minute look on [specific day] so you’re deciding on the real thing? I’ll leave this comparison screenshot with you either way.” Then follow up once."],
+  ["“You’re just a kid.”","Don’t argue age — show the work: “Fair point. Here’s the screenshot of what’s missing and a finished listing I did. My dad is involved on accounts and agreements.”"],
+  ["“I don’t have time.”","“I do the work. You’d only need about 15 minutes to verify the profile and approve it before it goes live.”"],
+  ["“My Facebook page is enough.”","“Facebook helps people who already follow you. It doesn’t show the same way when someone searches on Google or Maps for [trade] near them — that’s the gap this fixes.”"],
+  ["“Will this get me to number 1 on Google?”","“No one can honestly promise that, and I’d be wary of anyone who does. This is about being findable and looking legit when people do find you.”"],
+  ["“Send me something.”","“Will do — I’ll send the one-page comparison and package sheet today. Can I check back on [specific day] once you’ve had a look?”"],
+  ["“I need to talk to my partner.”","“Makes sense. I’ll leave this sheet with the comparison and price, and I’m happy to walk through it with both of you if that’s easier.”"]
+];
+
+var clients = [];
+var editingId = null;
+var handoverClient = null;
+var lastSavedAt = null;
+var storageError = false;
+var STORAGE_KEY = "ashton-bare-minimum-visibility-clients-v1";
+
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function money(n){
+  n = Number(n) || 0;
+  return "$" + n.toLocaleString("en-CA",{maximumFractionDigits:0});
+}
+function fmtDate(iso){
+  if(!iso) return "—";
+  var p = iso.split("-"); if(p.length !== 3) return iso;
+  var d = new Date(Number(p[0]), Number(p[1])-1, Number(p[2]));
+  return d.toLocaleDateString("en-CA",{month:"short",day:"numeric",year:"numeric"});
+}
+function todayIso(){
+  var d = new Date();
+  function pad(n){ return (n<10?"0":"")+n; }
+  return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+}
+function gapLabel(key){
+  for(var i=0;i<GAPS.length;i++) if(GAPS[i][0]===key) return GAPS[i][1];
+  return key;
+}
+function newId(){ return "c"+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+
+/* ---------- automatic saving in this browser ---------- */
+function normalizeClients(rows){
+  return rows.filter(function(c){ return c && c.business; }).map(function(c){
+    return {
+      id: c.id || newId(), business:String(c.business), owner:c.owner||"", trade:c.trade||"",
+      town:c.town||"", phone:c.phone||"", email:c.email||"", address:c.address||"", web:c.web||"",
+      status: STATUS[c.status] ? c.status : "prospect",
+      contacted:c.contacted||"", followup:c.followup||"",
+      price:Number(c.price)||0, paid:Number(c.paid)||0,
+      gaps:Array.isArray(c.gaps)?c.gaps:[], job:Array.isArray(c.job)?c.job:[], notes:c.notes||""
+    };
+  });
+}
+function persistClients(){
+  try {
+    var payload = { app:"ashton-bare-minimum-visibility", version:1,
+                    savedAt:new Date().toISOString(), clients:clients };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    lastSavedAt = payload.savedAt;
+    storageError = false;
+    return true;
+  } catch(e) {
+    storageError = true;
+    return false;
+  }
+}
+function restoreClients(){
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw){ clients = []; lastSavedAt = null; return; }
+    var data = JSON.parse(raw);
+    var rows = data && Array.isArray(data.clients) ? data.clients
+             : (Array.isArray(data) ? data : null);
+    if(rows){
+      clients = normalizeClients(rows);
+      lastSavedAt = (data && data.savedAt) || null;
+    }
+  } catch(e) {
+    storageError = true;
+  }
+}
+function savedAtLabel(){
+  if(!lastSavedAt) return "";
+  var d = new Date(lastSavedAt);
+  if(isNaN(d.getTime())) return "";
+  return " · last saved " + d.toLocaleString("en-CA",
+    {month:"short", day:"numeric", hour:"numeric", minute:"2-digit"});
+}
+
+/* ---------- tabs ---------- */
+var tabs = document.querySelectorAll(".tab");
+tabs.forEach(function(tab){
+  tab.addEventListener("click", function(){
+    tabs.forEach(function(t){ t.setAttribute("aria-selected","false"); });
+    tab.setAttribute("aria-selected","true");
+    document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
+    $("view-"+tab.dataset.view).classList.add("active");
+    window.scrollTo({top:0});
+  });
+});
+
+/* ---------- build checkboxes & static lists ---------- */
+$("gap-checks").innerHTML = GAPS.map(function(g){
+  return '<label class="check"><input type="checkbox" class="gap-check" value="'+g[0]+'"><span>'+esc(g[1])+'</span></label>';
+}).join("");
+$("job-checks").innerHTML = JOB.map(function(item,i){
+  return '<label class="check"><input type="checkbox" class="job-check" value="'+i+'"><span>'+esc(item)+'</span></label>';
+}).join("");
+$("rules-checklist").innerHTML = JOB.map(function(item){ return "<li>"+esc(item)+".</li>"; }).join("");
+$("objection-list").innerHTML = OBJECTIONS.map(function(o){
+  return '<details class="obj"><summary>'+esc(o[0])+'</summary><div class="reply"><strong>Say something like…</strong> '+esc(o[1])+'</div></details>';
+}).join("");
+
+function updateGapScore(){
+  var n = document.querySelectorAll(".gap-check:checked").length;
+  $("gap-score").textContent = "Gap score: "+n+" / 6" + (n>=3 ? " — that’s a prospect." : " — needs 3+ to be a prospect.");
+}
+document.querySelectorAll(".gap-check").forEach(function(c){ c.addEventListener("change", updateGapScore); });
+
+/* ---------- render ---------- */
+function render(){
+  var q = $("search").value.trim().toLowerCase();
+  var sf = $("status-filter").value;
+  var list = clients.filter(function(c){
+    if(sf && c.status !== sf) return false;
+    if(!q) return true;
+    return [c.business,c.owner,c.trade,c.town,c.phone,c.notes].join(" ").toLowerCase().indexOf(q) !== -1;
+  });
+  var order = {followup:0, building:1, contacted:2, prospect:3, done:4, no:5};
+  list.sort(function(a,b){
+    var d = (order[a.status]||9) - (order[b.status]||9);
+    if(d) return d;
+    return String(a.business).localeCompare(String(b.business));
+  });
+
+  $("st-total").textContent = clients.length;
+  $("st-prospects").textContent = clients.filter(function(c){return ["prospect","contacted","followup"].indexOf(c.status)!==-1;}).length;
+  $("st-building").textContent = clients.filter(function(c){return c.status==="building";}).length;
+  $("st-done").textContent = clients.filter(function(c){return c.status==="done";}).length;
+  $("st-collected").textContent = money(clients.reduce(function(s,c){return s+(Number(c.paid)||0);},0));
+
+  $("session-line").textContent = storageError
+    ? "⚠ This browser couldn’t save automatically — download a backup to keep these clients."
+    : clients.length === 0
+      ? "No clients yet — anything you add saves automatically in this browser."
+      : clients.length + (clients.length===1?" client":" clients") +
+        " saved automatically in this browser" + savedAtLabel() + ".";
+
+  var box = $("client-list");
+  if(clients.length === 0){
+    box.innerHTML = '<div class="empty"><h3>No clients yet</h3>'+
+      '<p>Find a business on Google Maps with 3 or more gaps and log it here before reaching out. It saves automatically in this browser, so it will still be here next time you open the page.</p>'+
+      '<button class="btn primary" type="button" id="empty-add">+ Add your first prospect</button></div>';
+    $("empty-add").addEventListener("click", openForm);
+    return;
+  }
+  if(list.length === 0){
+    box.innerHTML = '<div class="empty"><h3>Nothing matches</h3><p>No client matches that search or filter. Clear it to see everyone.</p></div>';
+    return;
+  }
+  box.innerHTML = '<div class="cards">' + list.map(cardHtml).join("") + '</div>';
+  box.querySelectorAll("[data-edit]").forEach(function(b){
+    b.addEventListener("click", function(){ openForm(b.dataset.edit); });
+  });
+  box.querySelectorAll("[data-handover]").forEach(function(b){
+    b.addEventListener("click", function(){ showHandover(b.dataset.handover); });
+  });
+  box.querySelectorAll("[data-delete]").forEach(function(b){
+    b.addEventListener("click", function(){
+      if(b.dataset.armed === "1"){
+        clients = clients.filter(function(c){ return c.id !== b.dataset.delete; });
+        persistClients(); render();
+      } else {
+        b.dataset.armed = "1"; b.textContent = "Tap again to delete";
+        setTimeout(function(){ if(b.isConnected){ b.dataset.armed=""; b.textContent="Delete"; } }, 3500);
+      }
+    });
+  });
+}
+
+function cardHtml(c){
+  var gaps = (c.gaps||[]).map(gapLabel);
+  var jobDone = (c.job||[]).length;
+  var price = Number(c.price)||0, paid = Number(c.paid)||0;
+  var owing = Math.max(price-paid,0);
+  var overdue = c.followup && c.followup < todayIso() && ["done","no"].indexOf(c.status)===-1;
+  var sub = [c.trade, c.town].filter(Boolean).join(" · ");
+  var phone = c.phone ? '<a href="tel:'+esc(c.phone.replace(/[^0-9+]/g,""))+'">'+esc(c.phone)+'</a>' : "—";
+  return '<article class="card">'+
+    '<span class="pill '+esc(c.status)+'">'+esc(STATUS[c.status]||c.status)+'</span>'+
+    '<h3 style="margin-top:8px">'+esc(c.business)+'</h3>'+
+    (sub ? '<p class="sub">'+esc(sub)+'</p>' : '<p class="sub"> </p>')+
+    '<dl class="kv">'+
+      '<div><dt>Owner</dt><dd>'+esc(c.owner||"—")+'</dd></div>'+
+      '<div><dt>Phone</dt><dd>'+phone+'</dd></div>'+
+      '<div><dt>Date contacted</dt><dd>'+fmtDate(c.contacted)+'</dd></div>'+
+      '<div><dt>Follow up</dt><dd'+(overdue?' class="overdue"':'')+'>'+fmtDate(c.followup)+(overdue?" — overdue":"")+'</dd></div>'+
+      '<div><dt>Price</dt><dd>'+(price?money(price):"—")+'</dd></div>'+
+      '<div><dt>Paid / owing</dt><dd>'+money(paid)+(price?" / "+money(owing):"")+'</dd></div>'+
+    '</dl>'+
+    '<p class="gaps-line"><b>Gap score '+(c.gaps||[]).length+'/6</b>'+(gaps.length?" — "+esc(gaps.join(", ")):"")+'</p>'+
+    '<div class="progress" aria-hidden="true"><i style="width:'+Math.round(jobDone/JOB.length*100)+'%"></i></div>'+
+    '<p class="progress-label">Job checklist: '+jobDone+' of '+JOB.length+' done</p>'+
+    (c.notes ? '<p class="gaps-line">'+esc(c.notes)+'</p>' : '')+
+    '<div class="card-actions">'+
+      '<button class="btn small" type="button" data-edit="'+esc(c.id)+'">Edit</button>'+
+      '<button class="btn small" type="button" data-handover="'+esc(c.id)+'">Handover sheet</button>'+
+      '<button class="btn small danger" type="button" data-delete="'+esc(c.id)+'">Delete</button>'+
+    '</div></article>';
+}
+
+/* ---------- form ---------- */
+function openForm(id){
+  editingId = (typeof id === "string") ? id : null;
+  var c = editingId ? clients.filter(function(x){return x.id===editingId;})[0] : null;
+  $("form-title").textContent = c ? "Edit client" : "Add a client";
+  $("save-btn").textContent = c ? "Save changes" : "Save client";
+  $("form-error").style.display = "none";
+  $("f-business").value = c ? c.business||"" : "";
+  $("f-owner").value = c ? c.owner||"" : "";
+  $("f-trade").value = c ? c.trade||"" : "";
+  $("f-town").value = c ? c.town||"" : "";
+  $("f-phone").value = c ? c.phone||"" : "";
+  $("f-email").value = c ? c.email||"" : "";
+  $("f-address").value = c ? c.address||"" : "";
+  $("f-web").value = c ? c.web||"" : "";
+  $("f-status").value = c ? c.status||"prospect" : "prospect";
+  $("f-contacted").value = c ? c.contacted||"" : "";
+  $("f-followup").value = c ? c.followup||"" : "";
+  $("f-price").value = c && c.price ? c.price : "";
+  $("f-paid").value = c && c.paid ? c.paid : "";
+  $("f-notes").value = c ? c.notes||"" : "";
+  document.querySelectorAll(".gap-check").forEach(function(ch){
+    ch.checked = !!(c && (c.gaps||[]).indexOf(ch.value) !== -1);
+  });
+  document.querySelectorAll(".job-check").forEach(function(ch){
+    ch.checked = !!(c && (c.job||[]).indexOf(Number(ch.value)) !== -1);
+  });
+  updateGapScore();
+  $("client-form").hidden = false;
+  $("client-form").scrollIntoView({behavior:"smooth",block:"start"});
+  $("f-business").focus({preventScroll:true});
+}
+function closeForm(){ $("client-form").hidden = true; editingId = null; }
+
+$("add-btn").addEventListener("click", function(){ openForm(); });
+$("cancel-btn").addEventListener("click", closeForm);
+$("search").addEventListener("input", render);
+$("status-filter").addEventListener("change", render);
+
+$("client-form").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var business = $("f-business").value.trim();
+  if(!business){
+    $("form-error").style.display = "block";
+    $("f-business").focus();
+    return;
+  }
+  var record = {
+    id: editingId || newId(),
+    business: business,
+    owner: $("f-owner").value.trim(),
+    trade: $("f-trade").value.trim(),
+    town: $("f-town").value.trim(),
+    phone: $("f-phone").value.trim(),
+    email: $("f-email").value.trim(),
+    address: $("f-address").value.trim(),
+    web: $("f-web").value.trim(),
+    status: $("f-status").value,
+    contacted: $("f-contacted").value,
+    followup: $("f-followup").value,
+    price: Number($("f-price").value)||0,
+    paid: Number($("f-paid").value)||0,
+    gaps: Array.prototype.map.call(document.querySelectorAll(".gap-check:checked"), function(c){return c.value;}),
+    job: Array.prototype.map.call(document.querySelectorAll(".job-check:checked"), function(c){return Number(c.value);}),
+    notes: $("f-notes").value.trim()
+  };
+  if(editingId){
+    clients = clients.map(function(c){ return c.id===editingId ? record : c; });
+  } else {
+    clients.push(record);
+  }
+  persistClients();
+  closeForm();
+  render();
+});
+
+/* ---------- save / load / export ---------- */
+function download(filename, text, type){
+  var blob = new Blob([text], {type:type||"application/json"});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+}
+$("download-btn").addEventListener("click", function(){
+  var payload = { app:"ashton-bare-minimum-visibility", version:1, savedAt:new Date().toISOString(), clients:clients };
+  download("ashton-visibility-clients-"+todayIso()+".json", JSON.stringify(payload,null,2));
+  persistClients(); render();
+});
+$("load-btn").addEventListener("click", function(){ $("load-file").click(); });
+$("load-file").addEventListener("change", function(ev){
+  var file = ev.target.files[0];
+  ev.target.value = "";
+  if(!file) return;
+  file.text().then(function(text){
+    var data;
+    try { data = JSON.parse(text); } catch(e){ data = null; }
+    var rows = data && Array.isArray(data.clients) ? data.clients : (Array.isArray(data) ? data : null);
+    if(!rows){
+      $("session-line").textContent = "That file doesn’t look like an Ashton Visibility backup — nothing was loaded.";
+      return;
+    }
+    clients = normalizeClients(rows);
+    persistClients();
+    closeForm();
+    render();
+  });
+});
+function csvCell(v){
+  v = String(v == null ? "" : v);
+  return /[",\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v;
+}
+$("csv-btn").addEventListener("click", function(){
+  var head = ["Business","Owner","Trade","Town","Phone","Email","Address","Website/Facebook","Status","Gap score","Gaps","Date contacted","Follow up","Price","Paid","Checklist done","Notes"];
+  var lines = [head.join(",")];
+  clients.forEach(function(c){
+    lines.push([c.business,c.owner,c.trade,c.town,c.phone,c.email,c.address,c.web,STATUS[c.status]||c.status,
+      (c.gaps||[]).length,(c.gaps||[]).map(gapLabel).join("; "),c.contacted,c.followup,c.price||"",c.paid||"",
+      (c.job||[]).length+" of "+JOB.length,c.notes].map(csvCell).join(","));
+  });
+  download("ashton-visibility-clients-"+todayIso()+".csv", lines.join("\n"), "text/csv");
+});
+
+/* ---------- handover sheet ---------- */
+function handoverText(c){
+  return [
+    "BARE-MINIMUM VISIBILITY — HANDOVER SHEET",
+    "",
+    "Business name: " + c.business,
+    "Owner name: " + (c.owner || "________________________"),
+    "Google profile login: ________________________",
+    "(owner’s — keep password private)",
+    "One-page site address: " + (c.web || "________________________"),
+    "",
+    "How to change hours:",
+    "Google Business Profile → Edit profile → Hours",
+    "How to reply to reviews:",
+    "Google Business Profile → Reviews → Reply",
+    "How to ask for reviews:",
+    "Show or hand out the QR card after each job",
+    "",
+    "What was set up:",
+    "  [ ] Google Business Profile claimed and complete",
+    "  [ ] One-page site (services, phone, hours, map)",
+    "  [ ] Matching name / address / phone everywhere",
+    "  [ ] Review QR card",
+    "  [ ] Real photos",
+    "",
+    "Date handed over: " + fmtDate(todayIso()),
+    "",
+    "You own every account and password. No monthly fee — this was a one-time setup."
+  ].join("\n");
+}
+function showHandover(id){
+  handoverClient = clients.filter(function(c){return c.id===id;})[0] || null;
+  if(!handoverClient) return;
+  $("handover-title").textContent = "Handover sheet — " + handoverClient.business;
+  $("handover-text").textContent = handoverText(handoverClient);
+  $("handover-msg").textContent = "";
+  $("handover-panel").hidden = false;
+  $("handover-panel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("handover-close").addEventListener("click", function(){ $("handover-panel").hidden = true; });
+$("handover-download").addEventListener("click", function(){
+  if(!handoverClient) return;
+  var name = handoverClient.business.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"") || "client";
+  download("handover-"+name+".txt", handoverText(handoverClient), "text/plain");
+});
+$("handover-copy").addEventListener("click", function(){
+  if(!handoverClient) return;
+  var text = handoverText(handoverClient);
+  function done(){ $("handover-msg").textContent = "Copied — paste it into a doc or message."; }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){
+      $("handover-msg").textContent = "Copy didn’t work here — use Download instead.";
+    });
+  } else {
+    $("handover-msg").textContent = "Copy isn’t available here — use Download instead.";
+  }
+});
+
+window.addEventListener("beforeunload", function(ev){
+  if(storageError && clients.length){ ev.preventDefault(); ev.returnValue = ""; }
+});
+window.addEventListener("storage", function(ev){
+  if(ev.key === STORAGE_KEY){ restoreClients(); render(); }
+});
+
+restoreClients();
+render();
+</script>
+</body>
+</html>
