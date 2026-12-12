@@ -5,44 +5,73 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dan Cox — Speaking</title>
 <meta name="description" content="Dan Cox helps leaders get teams using the AI they already bought. Change fails in the feelings, not the software.">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
 <style>
-  body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;margin:0;color:#17202a;background:#f7f5ef}
-  main{max-width:760px;margin:0 auto;padding:48px 24px 64px}
-  .kicker{letter-spacing:.12em;text-transform:uppercase;font-size:.8rem;color:#6b5d3f;font-weight:700}
-  h1{font-size:2.6rem;line-height:1.05;margin:.3em 0}
-  h2{margin-top:2em}
-  .thesis{font-size:1.35rem;line-height:1.45}
-  .card{background:#fff;border:1px solid #e3ddcf;border-radius:14px;padding:20px 22px;margin:16px 0}
-  .meta{color:#5a6570}
-  a{color:#14508c}
+  :root{--navy:#001f3f;--gold:#C5A059;--white:#ffffff;--light-navy:#1a2a3a}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background-color:var(--navy);color:var(--white);font-family:'Inter',sans-serif;line-height:1.6;overflow-x:hidden}
+  h1,h2,h3{font-family:'Playfair Display',serif;letter-spacing:1px}
+  header{display:flex;justify-content:space-between;align-items:center;padding:25px 5%;border-bottom:1px solid rgba(197,160,89,.2);background:var(--navy);position:sticky;top:0;z-index:100}
+  .brand{display:flex;align-items:center;gap:14px;text-decoration:none}
+  .brand-mark{height:42px;width:auto;display:block}
+  .brand-identity{font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--gold);text-transform:uppercase;letter-spacing:2px}
+  .personal-identity{font-size:.85rem;text-transform:uppercase;letter-spacing:1px;opacity:.8}
+  .hero{padding:100px 10% 60px;text-align:center;max-width:1000px;margin:0 auto}
+  .kicker{letter-spacing:.12em;text-transform:uppercase;font-size:.8rem;color:var(--gold);font-weight:600}
+  .hero h1{font-size:3.2rem;line-height:1.15;margin:20px 0;color:var(--white)}
+  .thesis{font-size:1.25rem;max-width:720px;margin:0 auto;opacity:.92}
+  .thesis strong{color:var(--gold)}
+  main{max-width:900px;margin:0 auto;padding:20px 5% 90px}
+  h2{color:var(--gold);font-size:2rem;margin:60px 0 25px;text-align:center}
+  .card{padding:40px;border:1px solid rgba(197,160,89,.15);background:var(--light-navy);margin:0 0 30px;transition:transform .3s ease}
+  .card:hover{transform:translateY(-5px);border-color:var(--gold)}
+  .card h3{color:var(--gold);margin-bottom:15px;text-transform:uppercase;font-size:1.15rem;letter-spacing:2px}
+  .card h3 a{color:var(--gold);text-decoration:none}
+  .card h3 a:hover{text-decoration:underline}
+  .card p{font-size:1rem;opacity:.88}
+  .card p a{color:var(--gold)}
+  .meta{font-size:.9rem;text-transform:uppercase;letter-spacing:1px;opacity:.7;margin-bottom:12px}
+  .org-link{display:inline-block;margin-top:18px;font-size:.9rem;color:var(--gold);font-style:italic;text-decoration:none}
+  .org-link:hover{text-decoration:underline}
+  .about{text-align:center;max-width:720px;margin:0 auto;font-size:1.05rem;opacity:.92}
+  .about a{color:var(--gold)}
+  footer{padding:40px 5%;border-top:1px solid rgba(197,160,89,.2);text-align:center;font-size:.85rem;opacity:.75}
+  @media (max-width:640px){.hero{padding:70px 6% 40px}.hero h1{font-size:2.2rem}.card{padding:28px}.personal-identity{display:none}}
 </style>
 </head>
 <body>
-<main>
+<header>
+  <a class="brand" href="/">
+    <img class="brand-mark" src="assets/compass-rose.svg" alt="">
+    <span class="brand-identity">Cox Consulting</span>
+  </a>
+  <span class="personal-identity">Dan Cox · Speaking</span>
+</header>
+<section class="hero">
   <p class="kicker">Dan Cox · Atlantic Canada</p>
   <h1>I help leaders get teams using the AI they already bought.</h1>
   <p class="thesis"><strong>Change fails in the feelings, not the software.</strong>
   People do not resist AI because they cannot learn it. They resist it because it threatens
   their competence, their standing, and their sense of being good at their job.</p>
-
+</section>
+<main>
   <h2>Speaking proof</h2>
-
   <section class="card">
-    <h3>Change Management 101 — Interdepartmental Organizational Change Network (IOCN)</h3>
+    <h3><a href="https://wiki.gccollab.ca/IOCN-RICO">Change Management 101 — Interdepartmental Organizational Change Network (IOCN)</a></h3>
     <p>A 90-minute interactive session on reactions to change, strategies that help,
-    and PROSCI in plain language. Delivered to more than 600 people through IOCN.</p>
-    <!-- Before publishing: add IOCN certificate image(s) here if Dan approves:
-         iocn-certificate-1.png / iocn-certificate-2.png -->
+    and PROSCI in plain language, delivered through the
+    <a href="https://wiki.gccollab.ca/IOCN-RICO">Interdepartmental Organizational Change Network</a>
+    to more than 600 people.</p>
+    <a class="org-link" href="https://wiki.gccollab.ca/IOCN-RICO">About the IOCN →</a>
   </section>
-
   <section class="card">
-    <h3>DisruptHR Saint John 3.0</h3>
+    <h3><a href="https://disrupthr.co/city/saint-john/">DisruptHR Saint John 3.0</a></h3>
     <p class="meta">March 26, 2026 · Union Club, Saint John</p>
-    <p>&ldquo;Change Is Emotional (And That&rsquo;s OK)&rdquo; — a five-minute talk on why
-    adoption stalls when leaders treat an emotional problem as a logic problem.</p>
-    <!-- No video link included by default. Add one only with Dan's explicit go-ahead. -->
+    <p>&ldquo;Change Is Emotional (And That&rsquo;s OK)&rdquo; — a five-minute talk at
+    <a href="https://disrupthr.co/city/saint-john/">DisruptHR Saint John</a>
+    on why adoption stalls when leaders treat an emotional problem as a logic problem.</p>
+    <a class="org-link" href="https://disrupthr.co/city/saint-john/">About DisruptHR Saint John →</a>
   </section>
-
   <h2>Keynote</h2>
   <section class="card">
     <h3>AI Adoption Without the Eye-Rolls</h3>
@@ -51,13 +80,12 @@
     how to measure adoption in changed behavior rather than licenses issued. Attendees leave
     with a 30-day adoption check: one bottleneck, one owner, one measure.</p>
   </section>
-
   <h2>About Dan</h2>
-  <p>Dan Cox is a Senior Officer with the Organizational Resilience team at Public
-  Services and Procurement Canada.
-  He holds a Valar Executive MBA (2025) and a BA from Mount Allison University.</p>
-
-  <p><a href="https://www.linkedin.com/in/dancoxcareer/">Dan Cox on LinkedIn</a></p>
+  <p class="about">Dan Cox is a Senior Officer with the Organizational Resilience team at Public
+  Services and Procurement Canada. He holds a Valar Executive MBA (2025) and a BA from
+  Mount Allison University.<br><br>
+  <a href="https://www.linkedin.com/in/dancoxcareer/">Dan Cox on LinkedIn</a></p>
 </main>
+<footer>Cox Consulting · Atlantic Canada</footer>
 </body>
 </html>
