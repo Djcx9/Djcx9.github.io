@@ -101,7 +101,7 @@ body {
 (function () {
   var origFetch = window.fetch.bind(window);
   var cache = {};
-  var PARTS = { 'index.wasm': 6, 'index.pck': 1 };
+  var PARTS = { 'index.wasm': 22, 'index.pck': 4 };
   function decode(name) {
     if (!cache[name]) {
       var reqs = [];
